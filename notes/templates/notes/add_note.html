@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Add note</title>
+</head>
+<body>
+    <a href="{% url 'index' %}">← Back to list</a>
+    
+    <h1>Add new note</h1>
+    
+    <form method="post">
+        {% csrf_token %}  <!-- Обязательная защита в Django для форм -->
+        {{ form.as_p }}   <!-- Выводит поля формы в виде абзацев -->
+        <button type="submit">Save</button>
+    </form>
+</body>
+</html>

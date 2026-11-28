@@ -1,0 +1,45 @@
+
+{% extends 'notes/base.html' %}
+
+{% block title %}Удаление — StudyNotes{% endblock %}
+
+{% block content %}
+
+<div class="form-card">
+
+    <div class="eyebrow">ПОДТВЕРЖДЕНИЕ</div>
+
+    <h1>Удалить {{ kind }}?</h1>
+
+    <p>
+        Ты действительно хочешь удалить:
+        <strong>{{ object }}</strong>?
+    </p>
+
+    <p class="muted">
+        Это действие нельзя отменить.
+    </p>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <div class="form-actions">
+            <button type="submit" class="btn danger">
+                Да, удалить
+            </button>
+
+            {% if back_pk %}
+                <a href="{% url back_url back_pk %}" class="btn ghost">
+                    Отмена
+                </a>
+            {% else %}
+                <a href="{% url back_url %}" class="btn ghost">
+                    Отмена
+                </a>
+            {% endif %}
+        </div>
+    </form>
+
+</div>
+
+{% endblock %}

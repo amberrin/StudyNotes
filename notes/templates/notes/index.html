@@ -1,0 +1,186 @@
+{% extends 'notes/base.html' %}
+
+{% block title %}StudyNotes — Мои конспекты{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+    <div>
+        <div class="eyebrow">ТВОЁ ПРОСТРАНСТВО ДЛЯ ОБУЧЕНИЯ</div>
+        <h1>Мои конспекты</h1>
+        <p>Собирай знания, организовывай темы и учись эффективнее.</p>
+    </div>
+
+    <a href="{% url 'add_note' %}" class="btn">
+        + Новый конспект
+    </a>
+</section>
+
+<div class="stats">
+    <div class="stat">
+        <strong>{{ note_count }}</strong>
+        <span>Конспектов</span>
+    </div>
+
+    <div class="stat">
+        <strong>{{ subject_count }}</strong>
+        <span>Предметов</span>
+    </div>
+
+    <div class="stat">
+        <strong>{{ card_count }}</strong>
+        <span>Карточек</span>
+    </div>
+</div>
+
+<div class="section-head">
+    <h2>Мои предметы</h2>
+
+    <a href="{% url 'add_subject' %}" class="text-link">
+        + Добавить предмет
+    </a>
+</div>
+
+<div class="subject-grid">
+
+    {% for subject in subjects %}
+
+        <div class="subject-card">
+
+            <h3>{{ subject.title }}</h3>
+
+            <p class="muted">
+                {{ subject.topics.count }} тем
+            </p>
+
+            <a href="{% url 'course_detail' subject.id %}"
+               class="btn secondary">
+                Открыть курс →
+            </a>
+
+        </div>
+
+    {% empty %}
+
+        <div class="empty">
+            <h3>Курсов пока нет</h3>
+            <p>Создай свой первый курс, например математику.</p>
+        </div>
+
+    {% endfor %}
+
+</div>
+
+<div class="section-head">
+    <h2>Все конспекты</h2>
+</div>
+
+<form method="get" class="toolbar">
+
+    <input
+        type="search"
+        name="q"
+        placeholder="Поиск конспектов..."
+        value="{{ search }}"
+    >
+
+    <select name="subject">
+        <option value="">Все предметы</option>
+
+        {% for subject in subjects %}
+            <option value="{{ subject.id }}"
+                {% if selected_subject == subject.id|stringformat:"s" %}
+                    selected
+                {% endif %}>
+                {{ subject.title }}
+            </option>
+        {% endfor %}
+    </select>
+
+    <select name="topic">
+        <option value="">Все темы</option>
+
+        {% for topic in topics %}
+            <option value="{{ topic.id }}"
+                {% if selected_topic == topic.id|stringformat:"s" %}
+                    selected
+                {% endif %}>
+                {{ topic.subject.title }} — {{ topic.title }}
+            </option>
+        {% endfor %}
+    </select>
+
+    <select name="sort">
+        <option value="newest"
+            {% if ordering == 'newest' %}selected{% endif %}>
+            Сначала новые
+        </option>
+
+        <option value="oldest"
+            {% if ordering == 'oldest' %}selected{% endif %}>
+            Сначала старые
+        </option>
+
+        <option value="title"
+            {% if ordering == 'title' %}selected{% endif %}>
+            По названию
+        </option>
+    </select>
+
+    <button class="btn secondary" type="submit">
+        Найти
+    </button>
+
+    <a href="{% url 'index' %}" class="btn secondary">
+        Сбросить
+    </a>
+
+</form>
+
+<div class="note-grid">
+
+    {% for note in notes %}
+
+        <a href="{% url 'note_detail' note.id %}" class="note-card">
+
+            <span class="tag">
+                {{ note.topic.subject.title }}
+            </span>
+
+            <h3>{{ note.title }}</h3>
+
+            <p>{{ note.content|truncatechars:110 }}</p>
+
+            <div>
+                <span class="difficulty {{ note.topic.difficulty }}">
+                    {{ note.topic.get_difficulty_display }}
+                </span>
+            </div>
+
+            <div class="note-meta">
+                <span>{{ note.topic.title }}</span>
+                <span>·</span>
+                <span>{{ note.created_at|date:"d.m.Y" }}</span>
+            </div>
+
+        </a>
+
+    {% empty %}
+
+        <div class="empty">
+            <h3>Ничего не найдено</h3>
+            <p>
+                Конспектов по этому запросу нет.
+                Попробуй изменить запрос или сбросить фильтры.
+            </p>
+
+            <a href="{% url 'index' %}" class="btn secondary">
+                Сбросить поиск
+            </a>
+        </div>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

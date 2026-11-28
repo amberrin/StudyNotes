@@ -1,0 +1,95 @@
+{% extends 'notes/base.html' %}
+
+{% block title %}{{ course.title }} — StudyNotes{% endblock %}
+
+{% block content %}
+
+<div class="hero">
+    <div>
+        <div class="eyebrow">МОЙ УЧЕБНЫЙ КУРС</div>
+        <h1>{{ course.title }}</h1>
+        <p>Все темы и конспекты этого курса.</p>
+    </div>
+
+    <a href="{% url 'add_topic' course.id %}" class="btn">
+        + Создать тему
+    </a>
+</div>
+
+<div class="section-head">
+    <h2>Темы курса</h2>
+    <span class="muted">{{ topics.count }} тем</span>
+</div>
+
+<div class="subject-grid">
+
+    {% for topic in topics %}
+
+        <div class="subject-card">
+
+            <span class="difficulty {{ topic.difficulty }}">
+                {{ topic.get_difficulty_display }}
+            </span>
+
+            <h3>{{ topic.title }}</h3>
+
+            <p class="muted">
+                {{ topic.notes.count }} конспектов
+            </p>
+
+            {% for note in topic.notes.all %}
+
+                <div class="topic-line">
+                    <a href="{% url 'note_detail' note.id %}">
+                        {{ note.title }}
+                    </a>
+                </div>
+
+            {% empty %}
+
+                <p class="muted">Конспектов пока нет.</p>
+
+            {% endfor %}
+
+            <div class="form-actions">
+
+                <a href="{% url 'add_note' %}?topic={{ topic.id }}"
+                    class="text-link">
+                        + Новый конспект
+                    </a>
+
+                <form method="post"
+                      action="{% url 'delete_topic' topic.id %}">
+                    {% csrf_token %}
+
+                    <button type="submit"
+                            class="btn danger"
+                            onclick="return confirm('Удалить тему и её конспекты?')">
+                        Удалить
+                    </button>
+                </form>
+
+            </div>
+
+        </div>
+
+    {% empty %}
+
+        <div class="empty">
+            <h3>В этом курсе пока нет тем</h3>
+            <p>Создай первую тему, чтобы начать вести конспекты.</p>
+
+            <a href="{% url 'add_topic' course.id %}" class="btn">
+                Создать первую тему
+            </a>
+        </div>
+
+    {% endfor %}
+
+</div>
+
+<a href="{% url 'index' %}" class="btn ghost">
+    ← Все курсы
+</a>
+
+{% endblock %}

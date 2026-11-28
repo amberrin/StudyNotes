@@ -1,0 +1,67 @@
+
+{% extends 'notes/base.html' %}
+
+{% block title %}{{ note.title }} — StudyNotes{% endblock %}
+
+{% block content %}
+
+<div class="detail-card">
+
+    <div class="eyebrow">
+        {{ note.topic.subject.title }} / {{ note.topic.title }}
+    </div>
+
+    <h1>{{ note.title }}</h1>
+
+    <div class="note-meta">
+        <span>Создан: {{ note.created_at|date:"d.m.Y H:i" }}</span>
+        <span>Изменён: {{ note.updated_at|date:"d.m.Y H:i" }}</span>
+    </div>
+
+    <p>
+        <span class="difficulty {{ note.topic.difficulty }}">
+            {{ note.topic.get_difficulty_display }}
+        </span>
+    </p>
+
+    <div class="detail-content">
+        {{ note.content }}
+    </div>
+
+    {% if note.images.all %}
+        <div class="section-head">
+            <h2>Изображения</h2>
+        </div>
+
+        <div class="image-grid">
+            {% for item in note.images.all %}
+                <div>
+                    <a href="{{ item.image.url }}" target="_blank">
+                        <img src="{{ item.image.url }}" alt="{{ item.caption }}">
+                    </a>
+
+                    {% if item.caption %}
+                        <p class="muted">{{ item.caption }}</p>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <div class="form-actions">
+        <a href="{% url 'edit_note' note.id %}" class="btn">
+            Редактировать
+        </a>
+
+        <a href="{% url 'index' %}" class="btn ghost">
+            На главную
+        </a>
+
+        <a href="{% url 'delete_note' note.id %}" class="btn danger">
+            Удалить
+        </a>
+    </div>
+
+</div>
+
+{% endblock %}

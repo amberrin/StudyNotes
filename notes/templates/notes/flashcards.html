@@ -1,0 +1,94 @@
+
+{% extends 'notes/base.html' %}
+
+{% block title %}Карточки — StudyNotes{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+    <div>
+        <div class="eyebrow">ЗАПОМИНАЙ ЭФФЕКТИВНЕЕ</div>
+        <h1>Мои карточки</h1>
+        <p>Проверяй свои знания с помощью вопросов и ответов.</p>
+    </div>
+
+    <a href="{% url 'add_flashcard' %}" class="btn">
+        + Новая карточка
+    </a>
+</section>
+
+<form method="get" class="toolbar">
+    <select name="topic" onchange="this.form.submit()">
+        <option value="">Все темы</option>
+
+        {% for topic in topics %}
+            <option value="{{ topic.id }}"
+                {% if selected_topic == topic.id|stringformat:"s" %}
+                    selected
+                {% endif %}>
+                {{ topic.subject.title }} — {{ topic.title }}
+            </option>
+        {% endfor %}
+    </select>
+</form>
+
+<div class="note-grid">
+
+    {% for card in cards %}
+
+        <div class="note-card">
+
+            <span class="tag">
+                {{ card.topic.subject.title }}
+            </span>
+
+            <h3>{{ card.topic.title }}</h3>
+
+            <p><strong>Вопрос:</strong></p>
+            <p>{{ card.question }}</p>
+
+            <details>
+                <summary class="text-link">
+                    Показать ответ
+                </summary>
+
+                <div class="detail-content">
+                    {{ card.answer }}
+                </div>
+            </details>
+
+            <div class="form-actions">
+
+                <a href="{% url 'edit_flashcard' card.id %}"
+                   class="text-link">
+                    Редактировать
+                </a>
+
+                <a href="{% url 'delete_flashcard' card.id %}"
+                   class="text-link">
+                    Удалить
+                </a>
+
+            </div>
+
+        </div>
+
+    {% empty %}
+
+        <div class="empty">
+            <h3>Карточек пока нет</h3>
+
+            <p>
+                Создай первую карточку для изучения.
+            </p>
+
+            <a href="{% url 'add_flashcard' %}" class="btn">
+                Создать карточку
+            </a>
+        </div>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

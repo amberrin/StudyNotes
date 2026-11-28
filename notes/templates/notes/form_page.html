@@ -1,0 +1,60 @@
+
+{% extends 'notes/base.html' %}
+
+{% block title %}{{ title }} — StudyNotes{% endblock %}
+
+{% block content %}
+
+<div class="form-card">
+
+    <div class="eyebrow">STUDYNOTES / СОЗДАНИЕ</div>
+
+    <h1>{{ title }}</h1>
+    <p class="muted">{{ subtitle }}</p>
+
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {% for field in form %}
+
+            <p>
+                <label for="{{ field.id_for_label }}">
+                    {{ field.label }}
+                </label>
+
+                {{ field }}
+
+                {% if field.help_text %}
+                    <small class="muted">{{ field.help_text }}</small>
+                {% endif %}
+
+                {% for error in field.errors %}
+                    <small style="color:#d66b75;">
+                        {{ error }}
+                    </small>
+                {% endfor %}
+            </p>
+
+        {% endfor %}
+
+        <div class="form-actions">
+            <button type="submit" class="btn">
+                {{ submit }}
+            </button>
+
+            {% if back_pk %}
+                <a href="{% url back back_pk %}" class="btn ghost">
+                    Назад
+                </a>
+            {% else %}
+                <a href="{% url back %}" class="btn ghost">
+                    Назад
+                </a>
+            {% endif %}
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}
