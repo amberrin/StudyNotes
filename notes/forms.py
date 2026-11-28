@@ -91,3 +91,40 @@ class FlashcardForm(StyledModelForm):
             "question": forms.Textarea(attrs={"rows": 3}),
             "answer": forms.Textarea(attrs={"rows": 4}),
         }
+    def clean(self):
+        cleaned_data = super().clean()
+
+        if cleaned_data.get("card_type") == Flashcard.CardType.TEST:
+            options = [
+                cleaned_data.get("option_1"),
+                cleaned_data.get("option_2"),
+                cleaned_data.get("option_3"),
+                cleaned_data.get("option_4"),
+            ]
+
+            filled_options = [
+                str(option).strip()
+                for option in options
+                if option and str(option).strip()
+            ]
+
+            correct = cleaned_data.get("correct_option")
+
+            if len(filled_options) < 2:
+                raise forms.ValidationError(
+                    "Для тестовой карточки нужно минимум два варианта ответа."
+                )
+
+            if not correct:
+                raise forms.ValidationError(
+                    "Выбери правильный вариант ответа."
+                )
+
+            correct_field = f"option_{correct}"
+
+            if not cleaned_data.get(correct_field):
+                raise forms.ValidationError(
+                    "Правильный вариант не должен быть пустым."
+                )
+
+        return cleaned_data

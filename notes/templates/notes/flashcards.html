@@ -47,18 +47,76 @@
             <p><strong>Вопрос:</strong></p>
             <p>{{ card.question }}</p>
 
-            <details>
-                <summary class="text-link">
-                    Показать ответ
-                </summary>
+            {% if card.card_type == "test" %}
 
-                <div class="detail-content">
-                    {{ card.answer }}
+                <div class="quiz-box"
+                     data-correct="{{ card.correct_option }}">
+
+                    <p><strong>Выбери правильный ответ:</strong></p>
+
+                    {% if card.option_1 %}
+                    <label class="quiz-option">
+                        <input type="radio"
+                               name="answer_{{ card.id }}"
+                               value="1">
+                        {{ card.option_1 }}
+                    </label>
+                    {% endif %}
+
+                    {% if card.option_2 %}
+                    <label class="quiz-option">
+                        <input type="radio"
+                               name="answer_{{ card.id }}"
+                               value="2">
+                        {{ card.option_2 }}
+                    </label>
+                    {% endif %}
+
+                    {% if card.option_3 %}
+                    <label class="quiz-option">
+                        <input type="radio"
+                               name="answer_{{ card.id }}"
+                               value="3">
+                        {{ card.option_3 }}
+                    </label>
+                    {% endif %}
+
+                    {% if card.option_4 %}
+                    <label class="quiz-option">
+                        <input type="radio"
+                               name="answer_{{ card.id }}"
+                               value="4">
+                        {{ card.option_4 }}
+                    </label>
+                    {% endif %}
+
+                    <button type="button" class="btn check-answer">
+                        Проверить
+                    </button>
+
+                    <p class="quiz-result"></p>
+
+                    <details>
+                        <summary class="text-link">Показать пояснение</summary>
+                        <div class="detail-content">
+                            {{ card.answer }}
+                        </div>
+                    </details>
+
                 </div>
-            </details>
+
+            {% else %}
+
+                <details>
+                    <summary class="text-link">Показать ответ</summary>
+                    <div class="detail-content">
+                        {{ card.answer }}
+                    </div>
+                </details>
+
+            {% endif %}
 
             <div class="form-actions">
-
                 <a href="{% url 'edit_flashcard' card.id %}"
                    class="text-link">
                     Редактировать
@@ -68,7 +126,6 @@
                    class="text-link">
                     Удалить
                 </a>
-
             </div>
 
         </div>
@@ -77,10 +134,7 @@
 
         <div class="empty">
             <h3>Карточек пока нет</h3>
-
-            <p>
-                Создай первую карточку для изучения.
-            </p>
+            <p>Создай первую карточку для изучения.</p>
 
             <a href="{% url 'add_flashcard' %}" class="btn">
                 Создать карточку
@@ -91,4 +145,32 @@
 
 </div>
 
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.querySelectorAll(".check-answer").forEach(button => {
+    button.addEventListener("click", function () {
+        const box = this.closest(".quiz-box");
+        const selected = box.querySelector(
+            "input[type='radio']:checked"
+        );
+        const result = box.querySelector(".quiz-result");
+
+        if (!selected) {
+            result.textContent = "Сначала выбери ответ.";
+            result.className = "quiz-result incorrect";
+            return;
+        }
+
+        if (selected.value === box.dataset.correct) {
+            result.textContent = "Верно! Отличная работа.";
+            result.className = "quiz-result correct";
+        } else {
+            result.textContent = "Неверно. Попробуй ещё раз.";
+            result.className = "quiz-result incorrect";
+        }
+    });
+});
+</script>
 {% endblock %}

@@ -445,3 +445,38 @@ footer {
         padding: 20px;
     }
 }
+.quiz-box {
+    margin-top: 18px;
+    padding: 15px;
+    background: #f8f7ff;
+    border-radius: 12px;
+}
+
+.quiz-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px;
+    margin: 8px 0;
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    cursor: pointer;
+}
+
+.quiz-option:hover {
+    border-color: var(--purple);
+}
+
+.quiz-result {
+    font-weight: 700;
+    margin-top: 12px;
+}
+
+.quiz-result.correct {
+    color: var(--green);
+}
+
+.quiz-result.incorrect {
+    color: var(--red);
+}
